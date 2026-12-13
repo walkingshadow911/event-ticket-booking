@@ -1,4 +1,6 @@
 """Event catalogue rules."""
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -33,3 +35,9 @@ def create_event(db: Session, data: EventCreate) -> Event:
     db.commit()
     db.refresh(event)
     return event
+
+
+def list_upcoming(db: Session, *, now: datetime) -> list[Event]:
+    """Events that have not started yet, soonest first."""
+    query = select(Event).where(Event.starts_at > now).order_by(Event.starts_at, Event.id)
+    return list(db.scalars(query))
