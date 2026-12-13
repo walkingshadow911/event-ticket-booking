@@ -105,7 +105,9 @@ export default function AdminPage() {
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5">{formatDateTime(event.starts_at)}</td>
                     <td className="px-5 py-3.5 text-right font-semibold">{formatPrice(event.price)}</td>
-                    <td className={`px-5 py-3.5 text-right font-semibold ${event.seats_available === 0 ? 'text-rose-600' : ''}`}>
+                    <td className={`px-5 py-3.5 text-right font-semibold ${
+                      event.seats_available === 0 ? 'text-rose-600' : event.seats_available <= 10 ? 'text-amber-600' : ''
+                    }`}>
                       {event.seats_available === 0 ? 'Sold out' : event.seats_available.toLocaleString('en-IN')}
                     </td>
                     <td className="px-5 py-3.5">

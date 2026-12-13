@@ -54,7 +54,7 @@ export default function EventCard({ event, onBook }) {
           </div>
           <button
             type="button"
-            className="btn-primary"
+            className={blockedBecause ? 'btn bg-slate-100 text-slate-500 disabled:opacity-100' : 'btn-primary px-5'}
             disabled={Boolean(blockedBecause)}
             onClick={() => onBook(event)}
             title={blockedBecause ?? `Book tickets for ${event.name}`}

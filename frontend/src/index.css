@@ -10,6 +10,10 @@
 }
 
 @layer base {
+  html {
+    /* reserve the scrollbar's space so pages don't shift sideways */
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-stone-50 text-slate-800 antialiased;
   }
