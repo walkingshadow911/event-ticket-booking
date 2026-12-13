@@ -1,11 +1,23 @@
 """Pydantic request/response schemas (the API contract)."""
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from datetime import datetime, timezone
+from decimal import Decimal
+from enum import Enum
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictInt, field_validator
+
+# --- auth -----------------------------------------------------------------
 
 
 class RegisterRequest(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
 
 
 class UserOut(BaseModel):
@@ -23,6 +35,53 @@ class AuthResponse(BaseModel):
     user: UserOut
 
 
-class LoginRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=1, max_length=128)
+# --- events ---------------------------------------------------------------
+
+
+class Category(str, Enum):
+    CONCERT = "concert"
+    CONFERENCE = "conference"
+    SPORTS = "sports"
+    THEATRE = "theatre"
+    COMEDY = "comedy"
+    OTHER = "other"
+
+
+Code = Annotated[str, Field(min_length=1, max_length=32)]
+Name = Annotated[str, Field(min_length=1, max_length=200)]
+Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
+SeatCount = Annotated[StrictInt, Field(ge=0)]
+
+
+class EventCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    code: Code
+    name: Name
+    venue: Name
+    category: Category
+    description: str = Field(default="", max_length=2000)
+    starts_at: datetime
+    price: Price
+    seats_available: SeatCount
+
+
+def _as_utc(value: datetime) -> datetime:
+    """Stored datetimes are naive UTC; expose them as explicit UTC."""
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: str
+    description: str
+    starts_at: datetime
+    price: float
+    seats_available: int
+
+    _utc = field_validator("starts_at")(_as_utc)
