@@ -92,3 +92,20 @@ class TestDeleteEvent:
 
         assert client.delete(url(event["id"]), headers=user_headers).status_code == 403
         assert db_session.get(Event, event["id"]) is not None
+
+
+def test_category_can_be_changed(client, admin_headers, create_event):
+    event = create_event(category="concert")
+
+    response = client.put(url(event["id"]), json={"category": "theatre"}, headers=admin_headers)
+
+    assert response.json()["category"] == "theatre"
+
+
+def test_deleting_an_event_removes_its_bookings(client, admin_headers, user_headers, create_event, db_session):
+    event = create_event()
+    client.post(f"/api/events/{event['id']}/book", json={"tickets": 2}, headers=user_headers)
+
+    client.delete(url(event["id"]), headers=admin_headers)
+
+    assert client.get("/api/bookings/me", headers=user_headers).json() == []
