@@ -2,7 +2,9 @@
 import pytest
 from sqlalchemy import func, select
 
+from app.deps import get_now
 from app.models import Booking, Event
+from tests.factories import in_days, iso
 
 
 def book_url(event_id):
@@ -65,3 +67,31 @@ class TestTicketCount:
         assert response.status_code == 400
         assert response.json()["detail"] == "This event is sold out"
         assert seats_left(db_session, event["id"]) == 0
+
+
+class TestEventTiming:
+    def test_an_event_in_the_past_cannot_be_booked(self, client, user_headers, create_event, db_session):
+        event = create_event(starts_at=iso(in_days(-1)), seats_available=10)
+
+        response = client.post(book_url(event["id"]), json={"tickets": 1}, headers=user_headers)
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "This event has already started and can no longer be booked"
+        assert seats_left(db_session, event["id"]) == 10
+        assert booking_count(db_session) == 0
+
+    def test_an_event_that_starts_right_now_cannot_be_booked(self, app, client, user_headers, create_event, db_session):
+        event = create_event(starts_at=iso(in_days(1)))
+        start = db_session.get(Event, event["id"]).starts_at
+        app.dependency_overrides[get_now] = lambda: start
+
+        response = client.post(book_url(event["id"]), json={"tickets": 1}, headers=user_headers)
+
+        assert response.status_code == 400
+
+    def test_timing_is_checked_before_ticket_count(self, client, user_headers, create_event):
+        event = create_event(starts_at=iso(in_days(-1)), seats_available=0)
+
+        response = client.post(book_url(event["id"]), json={"tickets": 1}, headers=user_headers)
+
+        assert response.json()["detail"] == "This event has already started and can no longer be booked"
