@@ -1,8 +1,8 @@
 """Booking rules: reserving seats and cancelling."""
 from datetime import datetime
 
-from sqlalchemy import update
-from sqlalchemy.orm import Session
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session, joinedload
 
 from app.errors import ConflictError, DomainError
 from app.models import Booking, BookingStatus, Event
@@ -48,3 +48,14 @@ def book_tickets(db: Session, *, user_id: int, event_id: int, tickets: int, now:
     db.commit()
     db.refresh(booking)
     return booking
+
+
+def list_for_user(db: Session, user_id: int) -> list[Booking]:
+    """The user's bookings, newest first, with their events loaded."""
+    query = (
+        select(Booking)
+        .options(joinedload(Booking.event))
+        .where(Booking.user_id == user_id)
+        .order_by(Booking.booked_at.desc(), Booking.id.desc())
+    )
+    return list(db.scalars(query))

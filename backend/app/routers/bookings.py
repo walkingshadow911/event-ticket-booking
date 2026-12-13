@@ -23,3 +23,11 @@ def book_tickets(
     return booking_service.book_tickets(
         db, user_id=user.id, event_id=event_id, tickets=payload.tickets, now=now
     )
+
+
+@router.get("/bookings/me", response_model=list[BookingOut])
+def my_bookings(
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user),
+):
+    return booking_service.list_for_user(db, user.id)
