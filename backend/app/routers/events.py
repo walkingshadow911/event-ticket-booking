@@ -1,7 +1,7 @@
 """Event endpoints. Reads need a login; writes need the admin role."""
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -38,3 +38,13 @@ def update_event(
     _admin: CurrentUser = Depends(require_admin),
 ):
     return event_service.update_event(db, event_id, payload)
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    _admin: CurrentUser = Depends(require_admin),
+) -> Response:
+    event_service.delete_event(db, event_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
