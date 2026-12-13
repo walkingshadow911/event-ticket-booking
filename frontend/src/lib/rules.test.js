@@ -57,6 +57,11 @@ describe('formatPrice', () => {
   it('formats rupees with Indian grouping and two decimals', () => {
     expect(formatPrice(123456.5)).toBe('₹1,23,456.50')
   })
+
+  it('can drop the paise for compact summaries', () => {
+    expect(formatPrice(1200, { whole: true })).toBe('₹1,200')
+    expect(formatPrice(0, { whole: true })).toBe('Free')
+  })
 })
 
 describe('buildSearchParams', () => {
