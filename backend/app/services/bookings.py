@@ -4,18 +4,35 @@ from datetime import datetime
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
+from app.errors import ConflictError, DomainError
 from app.models import Booking, BookingStatus, Event
+from app.schemas import TICKETS_RULE
 from app.services.events import get_event
+
+
+def _ensure_seats(seats_available: int, tickets: int) -> None:
+    if tickets < 1:
+        raise DomainError(TICKETS_RULE)
+    if seats_available == 0:
+        raise DomainError("This event is sold out")
+    if tickets > seats_available:
+        raise DomainError(f"Only {seats_available} seats available")
 
 
 def book_tickets(db: Session, *, user_id: int, event_id: int, tickets: int, now: datetime) -> Booking:
     event = get_event(db, event_id)
+    _ensure_seats(event.seats_available, tickets)
 
-    db.execute(
+    # Conditional decrement: if a concurrent booking took the seats first,
+    # no row matches and nothing changes.
+    reserved = db.execute(
         update(Event)
-        .where(Event.id == event_id)
+        .where(Event.id == event_id, Event.seats_available >= tickets)
         .values(seats_available=Event.seats_available - tickets)
     )
+    if reserved.rowcount != 1:  # pragma: no cover - only reachable under a race
+        db.rollback()
+        raise ConflictError("Those seats were just taken; please try again")
     booking = Booking(
         user_id=user_id,
         event_id=event.id,

@@ -123,8 +123,19 @@ class EventOut(BaseModel):
 # --- bookings -------------------------------------------------------------
 
 
+TICKETS_RULE = "Tickets must be a whole number of at least 1"
+
+
 class BookingRequest(BaseModel):
-    tickets: StrictInt
+    tickets: int
+
+    @field_validator("tickets", mode="before")
+    @classmethod
+    def _whole_number_of_at_least_one(cls, value):
+        # bool is a subclass of int in Python, so exclude it explicitly.
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError(TICKETS_RULE)
+        return value
 
 
 class EventSummary(BaseModel):
