@@ -93,4 +93,4 @@ More in [docs/screenshots](docs/screenshots).
 - Every AI-assisted commit has a `Co-Authored-By` trailer. Full chat history is in [`prompts/`](prompts/).
 
 **Reflection:**
-> TODO (author): in your own words, describe how AI affected your workflow, what you checked or changed, and what you'd do differently.
+AI sped up writing the common code and helped me visualize the architecture. I decided the flow of the application and checked that what the AI produced matched my thinking. Nothing it produced surprised or worried me, and I'm confident explaining the code. The parts I would review most closely are the architecture decisions and the flow of the program. Next time, I would make the system more robust.
