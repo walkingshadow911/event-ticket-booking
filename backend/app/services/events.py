@@ -5,9 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.clock import to_naive_utc
-from app.errors import ConflictError
+from app.errors import ConflictError, NotFoundError
 from app.models import Event
-from app.schemas import EventCreate
+from app.schemas import Category, EventCreate, EventUpdate
 
 
 def normalise_code(code: str) -> str:
@@ -41,3 +41,28 @@ def list_upcoming(db: Session, *, now: datetime) -> list[Event]:
     """Events that have not started yet, soonest first."""
     query = select(Event).where(Event.starts_at > now).order_by(Event.starts_at, Event.id)
     return list(db.scalars(query))
+
+
+def get_event(db: Session, event_id: int) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise NotFoundError(f"Event {event_id} not found")
+    return event
+
+
+def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
+    event = get_event(db, event_id)
+    changes = data.model_dump(exclude_unset=True, exclude_none=True)
+    if "code" in changes:
+        changes["code"] = normalise_code(changes["code"])
+        _ensure_code_available(db, changes["code"], excluding_id=event.id)
+    if "category" in changes:
+        changes["category"] = Category(changes["category"]).value
+    if "starts_at" in changes:
+        changes["starts_at"] = to_naive_utc(changes["starts_at"])
+
+    for field, value in changes.items():
+        setattr(event, field, value)
+    db.commit()
+    db.refresh(event)
+    return event

@@ -66,6 +66,21 @@ class EventCreate(BaseModel):
     seats_available: SeatCount
 
 
+class EventUpdate(BaseModel):
+    """Partial update: only the fields sent are changed."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    code: Code | None = None
+    name: Name | None = None
+    venue: Name | None = None
+    category: Category | None = None
+    description: str | None = Field(default=None, max_length=2000)
+    starts_at: datetime | None = None
+    price: Price | None = None
+    seats_available: SeatCount | None = None
+
+
 def _as_utc(value: datetime) -> datetime:
     """Stored datetimes are naive UTC; expose them as explicit UTC."""
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value

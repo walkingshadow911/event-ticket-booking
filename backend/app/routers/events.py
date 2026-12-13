@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import CurrentUser, get_current_user, get_now, require_admin
-from app.schemas import EventCreate, EventOut
+from app.schemas import EventCreate, EventOut, EventUpdate
 from app.services import events as event_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -28,3 +28,13 @@ def list_upcoming_events(
     _user: CurrentUser = Depends(get_current_user),
 ):
     return event_service.list_upcoming(db, now=now)
+
+
+@router.put("/{event_id}", response_model=EventOut)
+def update_event(
+    event_id: int,
+    payload: EventUpdate,
+    db: Session = Depends(get_db),
+    _admin: CurrentUser = Depends(require_admin),
+):
+    return event_service.update_event(db, event_id, payload)
