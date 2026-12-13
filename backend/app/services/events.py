@@ -1,7 +1,7 @@
 """Event catalogue rules."""
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.clock import to_naive_utc
@@ -99,3 +99,16 @@ def search_events(db: Session, filters: EventFilters, *, now: datetime) -> list[
 def list_upcoming(db: Session, *, now: datetime) -> list[Event]:
     """Events that have not started yet, soonest first (a search with no filters)."""
     return search_events(db, EventFilters(), now=now)
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    """Atomically increase capacity (safe against concurrent bookings)."""
+    event = get_event(db, event_id)
+    db.execute(
+        update(Event)
+        .where(Event.id == event_id)
+        .values(seats_available=Event.seats_available + seats)
+    )
+    db.commit()
+    db.refresh(event)
+    return event

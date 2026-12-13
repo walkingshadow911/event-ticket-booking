@@ -95,6 +95,10 @@ class EventFilters(BaseModel):
     max_price: Decimal | None = Field(default=None, ge=0)
 
 
+class AddSeatsRequest(BaseModel):
+    seats: Annotated[StrictInt, Field(ge=1)]
+
+
 def _as_utc(value: datetime) -> datetime:
     """Stored datetimes are naive UTC; expose them as explicit UTC."""
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
