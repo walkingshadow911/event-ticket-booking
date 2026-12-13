@@ -81,6 +81,20 @@ class EventUpdate(BaseModel):
     seats_available: SeatCount | None = None
 
 
+class EventFilters(BaseModel):
+    """Optional search filters, combined with AND. Ranges are inclusive."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str | None = Field(default=None, max_length=200)
+    venue: str | None = Field(default=None, max_length=200)
+    category: Category | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
+    min_price: Decimal | None = Field(default=None, ge=0)
+    max_price: Decimal | None = Field(default=None, ge=0)
+
+
 def _as_utc(value: datetime) -> datetime:
     """Stored datetimes are naive UTC; expose them as explicit UTC."""
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value

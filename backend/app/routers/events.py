@@ -1,12 +1,14 @@
 """Event endpoints. Reads need a login; writes need the admin role."""
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import CurrentUser, get_current_user, get_now, require_admin
-from app.schemas import EventCreate, EventOut, EventUpdate
+from app.schemas import EventCreate, EventFilters, EventOut, EventUpdate
 from app.services import events as event_service
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -28,6 +30,16 @@ def list_upcoming_events(
     _user: CurrentUser = Depends(get_current_user),
 ):
     return event_service.list_upcoming(db, now=now)
+
+
+@router.get("/search", response_model=list[EventOut])
+def search_events(
+    filters: Annotated[EventFilters, Query()],
+    db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
+    _user: CurrentUser = Depends(get_current_user),
+):
+    return event_service.search_events(db, filters, now=now)
 
 
 @router.put("/{event_id}", response_model=EventOut)

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.clock import to_naive_utc
 from app.errors import ConflictError, NotFoundError
 from app.models import Event
-from app.schemas import Category, EventCreate, EventUpdate
+from app.schemas import Category, EventCreate, EventFilters, EventUpdate
 
 
 def normalise_code(code: str) -> str:
@@ -71,3 +71,31 @@ def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
 def delete_event(db: Session, event_id: int) -> None:
     db.delete(get_event(db, event_id))
     db.commit()
+
+
+def _contains(column, text: str):
+    """Case-insensitive substring match; LIKE wildcards in the input are literal."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return column.ilike(f"%{escaped}%", escape="\\")
+
+
+def search_events(db: Session, filters: EventFilters, *, now: datetime) -> list[Event]:
+    """Filter events; without ``date_from`` only upcoming events are considered."""
+    query = select(Event)
+    if filters.date_from is not None:
+        query = query.where(Event.starts_at >= to_naive_utc(filters.date_from))
+    else:
+        query = query.where(Event.starts_at > now)
+    if filters.date_to is not None:
+        query = query.where(Event.starts_at <= to_naive_utc(filters.date_to))
+    if filters.name:
+        query = query.where(_contains(Event.name, filters.name))
+    if filters.venue:
+        query = query.where(_contains(Event.venue, filters.venue))
+    if filters.category is not None:
+        query = query.where(Event.category == filters.category.value)
+    if filters.min_price is not None:
+        query = query.where(Event.price >= filters.min_price)
+    if filters.max_price is not None:
+        query = query.where(Event.price <= filters.max_price)
+    return list(db.scalars(query.order_by(Event.starts_at, Event.id)))
