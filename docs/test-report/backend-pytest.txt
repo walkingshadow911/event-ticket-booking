@@ -1,0 +1,140 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- ~/event-ticket-booking/backend/.venv/bin/python
+rootdir: ~/event-ticket-booking/backend
+configfile: pytest.ini
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 106 items
+
+tests/test_auth.py::TestRegister::test_creates_user_and_returns_access_token PASSED [  0%]
+tests/test_auth.py::TestRegister::test_rejects_duplicate_email_case_insensitively PASSED [  1%]
+tests/test_auth.py::TestRegister::test_rejects_invalid_email PASSED      [  2%]
+tests/test_auth.py::TestRegister::test_rejects_password_shorter_than_eight_characters PASSED [  3%]
+tests/test_auth.py::TestRegister::test_cannot_self_assign_admin_role PASSED [  4%]
+tests/test_auth.py::TestLogin::test_returns_jwt_carrying_user_id_and_role PASSED [  5%]
+tests/test_auth.py::TestLogin::test_email_is_matched_case_insensitively PASSED [  6%]
+tests/test_auth.py::TestLogin::test_rejects_wrong_password PASSED        [  7%]
+tests/test_auth.py::TestLogin::test_rejects_unknown_email_with_the_same_message PASSED [  8%]
+tests/test_auth_guard.py::test_rejects_an_expired_token PASSED           [  9%]
+tests/test_auth_guard.py::test_rejects_a_token_signed_with_another_secret PASSED [ 10%]
+tests/test_auth_guard.py::test_rejects_a_token_without_a_role_claim PASSED [ 11%]
+tests/test_auth_guard.py::test_rejects_a_token_for_a_user_that_no_longer_exists PASSED [ 12%]
+tests/test_booking_service.py::test_book_tickets_rejects_non_positive_counts_even_without_the_schema[0] PASSED [ 13%]
+tests/test_booking_service.py::test_book_tickets_rejects_non_positive_counts_even_without_the_schema[-3] PASSED [ 14%]
+tests/test_bookings_cancel.py::test_owner_cancels_and_seats_are_returned PASSED [ 15%]
+tests/test_bookings_cancel.py::test_cancelled_booking_still_appears_in_my_bookings PASSED [ 16%]
+tests/test_bookings_cancel.py::test_another_user_cannot_cancel PASSED    [ 16%]
+tests/test_bookings_cancel.py::test_even_an_admin_cannot_cancel_someone_elses_booking PASSED [ 17%]
+tests/test_bookings_cancel.py::test_cannot_cancel_once_the_event_has_started PASSED [ 18%]
+tests/test_bookings_cancel.py::test_cannot_cancel_at_the_exact_start_time PASSED [ 19%]
+tests/test_bookings_cancel.py::test_cannot_cancel_twice_and_seats_are_returned_only_once PASSED [ 20%]
+tests/test_bookings_cancel.py::test_unknown_booking_is_404 PASSED        [ 21%]
+tests/test_bookings_cancel.py::test_requires_a_token PASSED              [ 22%]
+tests/test_bookings_create.py::test_booking_reduces_seats_and_returns_a_confirmed_booking PASSED [ 23%]
+tests/test_bookings_create.py::test_booking_is_stored_against_the_user_and_event PASSED [ 24%]
+tests/test_bookings_create.py::test_total_is_exact_for_decimal_prices PASSED [ 25%]
+tests/test_bookings_create.py::test_total_keeps_the_price_at_booking_time PASSED [ 26%]
+tests/test_bookings_create.py::test_requires_a_token PASSED              [ 27%]
+tests/test_bookings_create.py::test_unknown_event_is_404 PASSED          [ 28%]
+tests/test_bookings_mine.py::test_requires_a_token PASSED                [ 29%]
+tests/test_bookings_mine.py::test_lists_only_the_callers_bookings_newest_first PASSED [ 30%]
+tests/test_bookings_mine.py::test_is_empty_for_a_new_user PASSED         [ 31%]
+tests/test_bookings_rules.py::TestTicketCount::test_must_be_a_whole_number_of_at_least_one[0] PASSED [ 32%]
+tests/test_bookings_rules.py::TestTicketCount::test_must_be_a_whole_number_of_at_least_one[-1] PASSED [ 33%]
+tests/test_bookings_rules.py::TestTicketCount::test_must_be_a_whole_number_of_at_least_one[2.5] PASSED [ 33%]
+tests/test_bookings_rules.py::TestTicketCount::test_must_be_a_whole_number_of_at_least_one[2] PASSED [ 34%]
+tests/test_bookings_rules.py::TestTicketCount::test_must_be_a_whole_number_of_at_least_one[True] PASSED [ 35%]
+tests/test_bookings_rules.py::TestTicketCount::test_must_be_a_whole_number_of_at_least_one[None] PASSED [ 36%]
+tests/test_bookings_rules.py::TestTicketCount::test_is_required PASSED   [ 37%]
+tests/test_bookings_rules.py::TestTicketCount::test_cannot_exceed_seats_available PASSED [ 38%]
+tests/test_bookings_rules.py::TestTicketCount::test_may_take_exactly_the_remaining_seats PASSED [ 39%]
+tests/test_bookings_rules.py::TestTicketCount::test_a_sold_out_event_cannot_be_booked PASSED [ 40%]
+tests/test_bookings_rules.py::TestEventTiming::test_an_event_in_the_past_cannot_be_booked PASSED [ 41%]
+tests/test_bookings_rules.py::TestEventTiming::test_an_event_that_starts_right_now_cannot_be_booked PASSED [ 42%]
+tests/test_bookings_rules.py::TestEventTiming::test_timing_is_checked_before_ticket_count PASSED [ 43%]
+tests/test_events_add_seats.py::test_admin_adds_seats_to_an_event PASSED [ 44%]
+tests/test_events_add_seats.py::test_rejects_anything_but_a_positive_whole_number[0] PASSED [ 45%]
+tests/test_events_add_seats.py::test_rejects_anything_but_a_positive_whole_number[-5] PASSED [ 46%]
+tests/test_events_add_seats.py::test_rejects_anything_but_a_positive_whole_number[2.5] PASSED [ 47%]
+tests/test_events_add_seats.py::test_rejects_anything_but_a_positive_whole_number[10] PASSED [ 48%]
+tests/test_events_add_seats.py::test_rejects_anything_but_a_positive_whole_number[True] PASSED [ 49%]
+tests/test_events_add_seats.py::test_rejects_anything_but_a_positive_whole_number[None] PASSED [ 50%]
+tests/test_events_add_seats.py::test_unknown_event_is_404 PASSED         [ 50%]
+tests/test_events_add_seats.py::test_regular_users_are_forbidden PASSED  [ 51%]
+tests/test_events_create.py::test_admin_creates_an_event PASSED          [ 52%]
+tests/test_events_create.py::test_requires_a_token PASSED                [ 53%]
+tests/test_events_create.py::test_rejects_a_forged_token PASSED          [ 54%]
+tests/test_events_create.py::test_regular_users_are_forbidden PASSED     [ 55%]
+tests/test_events_create.py::test_rejects_invalid_fields[price--1] PASSED [ 56%]
+tests/test_events_create.py::test_rejects_invalid_fields[price-10.555] PASSED [ 57%]
+tests/test_events_create.py::test_rejects_invalid_fields[seats_available--5] PASSED [ 58%]
+tests/test_events_create.py::test_rejects_invalid_fields[seats_available-2.5] PASSED [ 59%]
+tests/test_events_create.py::test_rejects_invalid_fields[category-rave] PASSED [ 60%]
+tests/test_events_create.py::test_rejects_invalid_fields[name-   ] PASSED [ 61%]
+tests/test_events_create.py::test_rejects_invalid_fields[code-] PASSED   [ 62%]
+tests/test_events_create.py::test_rejects_invalid_fields[starts_at-next tuesday] PASSED [ 63%]
+tests/test_events_create.py::TestUniqueEventCode::test_rejects_a_code_that_already_exists PASSED [ 64%]
+tests/test_events_create.py::TestUniqueEventCode::test_codes_are_compared_case_and_whitespace_insensitively PASSED [ 65%]
+tests/test_events_create.py::TestUniqueEventCode::test_codes_are_stored_upper_case PASSED [ 66%]
+tests/test_events_create.py::TestUniqueEventCode::test_rejected_duplicate_is_not_stored PASSED [ 66%]
+tests/test_events_read.py::test_requires_a_token PASSED                  [ 67%]
+tests/test_events_read.py::test_lists_only_upcoming_events_soonest_first PASSED [ 68%]
+tests/test_events_read.py::test_returns_an_empty_list_when_nothing_is_scheduled PASSED [ 69%]
+tests/test_events_search.py::test_requires_a_token PASSED                [ 70%]
+tests/test_events_search.py::test_without_filters_returns_upcoming_events_soonest_first PASSED [ 71%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params0-expected0] PASSED [ 72%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params1-expected1] PASSED [ 73%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params2-expected2] PASSED [ 74%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params3-expected3] PASSED [ 75%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params4-expected4] PASSED [ 76%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params5-expected5] PASSED [ 77%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params6-expected6] PASSED [ 78%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params7-expected7] PASSED [ 79%]
+tests/test_events_search.py::test_filters_by_text_category_and_price[params8-expected8] PASSED [ 80%]
+tests/test_events_search.py::test_filters_by_date_range PASSED           [ 81%]
+tests/test_events_search.py::test_an_explicit_past_date_from_includes_past_events PASSED [ 82%]
+tests/test_events_search.py::test_rejects_an_unknown_category PASSED     [ 83%]
+tests/test_events_update_delete.py::TestUpdateEvent::test_admin_updates_event_details PASSED [ 83%]
+tests/test_events_update_delete.py::TestUpdateEvent::test_fields_not_sent_are_left_unchanged PASSED [ 84%]
+tests/test_events_update_delete.py::TestUpdateEvent::test_rejects_a_code_used_by_another_event PASSED [ 85%]
+tests/test_events_update_delete.py::TestUpdateEvent::test_keeping_its_own_code_is_allowed PASSED [ 86%]
+tests/test_events_update_delete.py::TestUpdateEvent::test_unknown_event_is_404 PASSED [ 87%]
+tests/test_events_update_delete.py::TestUpdateEvent::test_rejects_invalid_values PASSED [ 88%]
+tests/test_events_update_delete.py::TestUpdateEvent::test_regular_users_are_forbidden PASSED [ 89%]
+tests/test_events_update_delete.py::TestDeleteEvent::test_admin_deletes_an_event PASSED [ 90%]
+tests/test_events_update_delete.py::TestDeleteEvent::test_unknown_event_is_404 PASSED [ 91%]
+tests/test_events_update_delete.py::TestDeleteEvent::test_regular_users_are_forbidden PASSED [ 92%]
+tests/test_events_update_delete.py::test_category_can_be_changed PASSED  [ 93%]
+tests/test_events_update_delete.py::test_deleting_an_event_removes_its_bookings PASSED [ 94%]
+tests/test_seed_admin.py::test_creates_an_admin_whose_token_carries_the_admin_role PASSED [ 95%]
+tests/test_seed_admin.py::test_is_idempotent_and_promotes_an_existing_user PASSED [ 96%]
+tests/test_seed_admin.py::test_main_reads_credentials_from_the_environment PASSED [ 97%]
+tests/test_seed_demo.py::test_creates_upcoming_events_across_every_category PASSED [ 98%]
+tests/test_seed_demo.py::test_is_idempotent PASSED                       [ 99%]
+tests/test_seed_demo.py::test_main_seeds_the_given_database PASSED       [100%]
+
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+app/clock.py                   7      0   100%
+app/config.py                 13      0   100%
+app/database.py               18      0   100%
+app/deps.py                   37      0   100%
+app/errors.py                 29      0   100%
+app/main.py                   19      0   100%
+app/models.py                 46      0   100%
+app/routers/auth.py           17      0   100%
+app/routers/bookings.py       17      0   100%
+app/routers/events.py         28      0   100%
+app/schemas.py               105      0   100%
+app/security.py               15      0   100%
+app/services/auth.py          21      0   100%
+app/services/bookings.py      43      0   100%
+app/services/events.py        78      0   100%
+scripts/seed_admin.py         28      0   100%
+scripts/seed_demo.py          27      0   100%
+--------------------------------------------------------
+TOTAL                        548      0   100%
+============================= 106 passed in 5.94s ==============================

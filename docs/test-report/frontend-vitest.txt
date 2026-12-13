@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 ~/event-ticket-booking/frontend
+
+ ✓ src/lib/rules.test.js > bookingBlockReason > allows booking a future event with seats left 2ms
+ ✓ src/lib/rules.test.js > bookingBlockReason > blocks a sold-out event 0ms
+ ✓ src/lib/rules.test.js > bookingBlockReason > blocks an event that has started, even at the exact start time 0ms
+ ✓ src/lib/rules.test.js > bookingBlockReason > reports "started" before "sold out" 0ms
+ ✓ src/lib/rules.test.js > canCancel > allows a confirmed booking for an event that has not started 0ms
+ ✓ src/lib/rules.test.js > canCancel > refuses an already-cancelled booking 0ms
+ ✓ src/lib/rules.test.js > canCancel > refuses once the event has started 0ms
+ ✓ src/lib/rules.test.js > formatPrice > shows zero as Free 0ms
+ ✓ src/lib/rules.test.js > formatPrice > formats rupees with Indian grouping and two decimals 1ms
+ ✓ src/lib/rules.test.js > buildSearchParams > drops empty and whitespace-only filters and trims text 0ms
+ ✓ src/lib/rules.test.js > buildSearchParams > expands dates to the start and end of the local day 0ms
+ ✓ src/lib/rules.test.js > datetime-local conversion > round-trips an ISO timestamp through the <input type="datetime-local"> format 0ms
+ ✓ src/lib/rules.test.js > errorMessage > uses a string detail as is 0ms
+ ✓ src/lib/rules.test.js > errorMessage > joins a list of validation errors 0ms
+ ✓ src/lib/rules.test.js > errorMessage > falls back when the body has no detail 0ms
+ ✓ src/App.test.jsx > routing and guards > sends a logged-out visitor to the login page 78ms
+ ✓ src/App.test.jsx > routing and guards > keeps regular users out of the admin page 31ms
+ ✓ src/App.test.jsx > routing and guards > shows admins the event management table 22ms
+ ✓ src/App.test.jsx > events page > disables Book for sold-out and started events only 33ms
+ ✓ src/App.test.jsx > events page > books the chosen number of tickets and shows a confirmation 120ms
+ ✓ src/App.test.jsx > my bookings page > offers Cancel only on confirmed bookings for events that have not started 14ms
+ ✓ src/App.test.jsx > admin event form > shows the server error for a duplicate event code 205ms
+
+ Test Files  2 passed (2)
+      Tests  22 passed (22)
+   Start at  19:30:14
+   Duration  1.48s (environment 41%, tests 37%, import 17%, transform 4%, worker 1%)
+
