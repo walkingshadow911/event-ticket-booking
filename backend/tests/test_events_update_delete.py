@@ -73,3 +73,22 @@ class TestUpdateEvent:
         event = create_event()
 
         assert client.put(url(event["id"]), json={"name": "X"}, headers=user_headers).status_code == 403
+
+
+class TestDeleteEvent:
+    def test_admin_deletes_an_event(self, client, admin_headers, create_event, db_session):
+        event = create_event()
+
+        response = client.delete(url(event["id"]), headers=admin_headers)
+
+        assert response.status_code == 204
+        assert db_session.scalars(select(Event)).all() == []
+
+    def test_unknown_event_is_404(self, client, admin_headers):
+        assert client.delete(url(999), headers=admin_headers).status_code == 404
+
+    def test_regular_users_are_forbidden(self, client, user_headers, create_event, db_session):
+        event = create_event()
+
+        assert client.delete(url(event["id"]), headers=user_headers).status_code == 403
+        assert db_session.get(Event, event["id"]) is not None
