@@ -37,11 +37,6 @@ def create_event(db: Session, data: EventCreate) -> Event:
     return event
 
 
-def list_upcoming(db: Session, *, now: datetime) -> list[Event]:
-    """Events that have not started yet, soonest first."""
-    query = select(Event).where(Event.starts_at > now).order_by(Event.starts_at, Event.id)
-    return list(db.scalars(query))
-
 
 def get_event(db: Session, event_id: int) -> Event:
     event = db.get(Event, event_id)
@@ -99,3 +94,8 @@ def search_events(db: Session, filters: EventFilters, *, now: datetime) -> list[
     if filters.max_price is not None:
         query = query.where(Event.price <= filters.max_price)
     return list(db.scalars(query.order_by(Event.starts_at, Event.id)))
+
+
+def list_upcoming(db: Session, *, now: datetime) -> list[Event]:
+    """Events that have not started yet, soonest first (a search with no filters)."""
+    return search_events(db, EventFilters(), now=now)
