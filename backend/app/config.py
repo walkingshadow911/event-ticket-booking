@@ -23,6 +23,8 @@ class Settings:
     access_token_minutes: int = field(
         default_factory=lambda: int(os.getenv("ACCESS_TOKEN_MINUTES", "120"))
     )
+    # bcrypt work factor; tests lower it to keep the suite fast.
+    bcrypt_rounds: int = field(default_factory=lambda: int(os.getenv("BCRYPT_ROUNDS", "12")))
     cors_origins: list[str] = field(
         default_factory=lambda: _csv(
             os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")

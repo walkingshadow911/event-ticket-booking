@@ -1,8 +1,12 @@
 """Shared fixtures: every test gets a fresh app backed by its own SQLite file."""
-import pytest
-from fastapi.testclient import TestClient
+import os
 
-from app.main import create_app
+os.environ.setdefault("BCRYPT_ROUNDS", "4")  # must be set before app.config is imported
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import create_app  # noqa: E402
 
 
 @pytest.fixture
