@@ -4,7 +4,17 @@ from decimal import Decimal
 from enum import Enum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictInt, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StrictInt, field_validator
+
+
+def _as_utc(value: datetime) -> datetime:
+    """Stored datetimes are naive UTC; expose them as explicit UTC."""
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+# A datetime read from the database, serialised with an explicit UTC offset.
+UtcDateTime = Annotated[datetime, AfterValidator(_as_utc)]
+
 
 # --- auth -----------------------------------------------------------------
 
@@ -99,11 +109,6 @@ class AddSeatsRequest(BaseModel):
     seats: Annotated[StrictInt, Field(ge=1)]
 
 
-def _as_utc(value: datetime) -> datetime:
-    """Stored datetimes are naive UTC; expose them as explicit UTC."""
-    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
-
-
 class EventOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -113,11 +118,9 @@ class EventOut(BaseModel):
     venue: str
     category: str
     description: str
-    starts_at: datetime
+    starts_at: UtcDateTime
     price: float
     seats_available: int
-
-    _utc = field_validator("starts_at")(_as_utc)
 
 
 # --- bookings -------------------------------------------------------------
@@ -146,9 +149,7 @@ class EventSummary(BaseModel):
     name: str
     venue: str
     category: str
-    starts_at: datetime
-
-    _utc = field_validator("starts_at")(_as_utc)
+    starts_at: UtcDateTime
 
 
 class BookingOut(BaseModel):
@@ -160,9 +161,5 @@ class BookingOut(BaseModel):
     unit_price: float
     total_price: float
     status: str
-    booked_at: datetime
-    cancelled_at: datetime | None = None
-
-    _utc = field_validator("booked_at", "cancelled_at")(
-        lambda value: None if value is None else _as_utc(value)
-    )
+    booked_at: UtcDateTime
+    cancelled_at: UtcDateTime | None = None
