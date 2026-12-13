@@ -2,6 +2,9 @@
 from datetime import datetime
 
 import pytest
+from sqlalchemy import select
+
+from app.models import Event
 
 from tests.factories import bearer, event_payload
 
@@ -59,3 +62,29 @@ def test_rejects_invalid_fields(client, admin_headers, field, value):
     response = client.post(URL, json=event_payload(**{field: value}), headers=admin_headers)
 
     assert response.status_code == 422
+
+
+class TestUniqueEventCode:
+    def test_rejects_a_code_that_already_exists(self, client, admin_headers, create_event):
+        create_event(code="ROCK-2026")
+
+        response = client.post(URL, json=event_payload(code="ROCK-2026", name="Copy"), headers=admin_headers)
+
+        assert response.status_code == 409
+        assert response.json()["detail"] == "Event code ROCK-2026 already exists"
+
+    def test_codes_are_compared_case_and_whitespace_insensitively(self, client, admin_headers, create_event):
+        create_event(code="ROCK-2026")
+
+        response = client.post(URL, json=event_payload(code="  rock-2026 "), headers=admin_headers)
+
+        assert response.status_code == 409
+
+    def test_codes_are_stored_upper_case(self, create_event):
+        assert create_event(code="jazz-01")["code"] == "JAZZ-01"
+
+    def test_rejected_duplicate_is_not_stored(self, client, admin_headers, create_event, db_session):
+        create_event(code="ROCK-2026")
+        client.post(URL, json=event_payload(code="ROCK-2026", name="Copy"), headers=admin_headers)
+
+        assert db_session.scalars(select(Event.name)).all() == ["Rock Night"]
