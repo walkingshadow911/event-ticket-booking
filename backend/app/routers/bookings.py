@@ -31,3 +31,13 @@ def my_bookings(
     user: CurrentUser = Depends(get_current_user),
 ):
     return booking_service.list_for_user(db, user.id)
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=BookingOut)
+def cancel_booking(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    now: datetime = Depends(get_now),
+    user: CurrentUser = Depends(get_current_user),
+):
+    return booking_service.cancel_booking(db, booking_id=booking_id, user_id=user.id, now=now)
