@@ -24,8 +24,15 @@ const rupees = new Intl.NumberFormat('en-IN', {
   minimumFractionDigits: 2,
 })
 
-export function formatPrice(value) {
-  return Number(value) === 0 ? 'Free' : rupees.format(Number(value))
+const wholeRupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
+export function formatPrice(value, { whole = false } = {}) {
+  if (Number(value) === 0) return 'Free'
+  return (whole ? wholeRupees : rupees).format(Number(value))
 }
 
 const dateTimeFormat = new Intl.DateTimeFormat('en-IN', {
