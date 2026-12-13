@@ -12,6 +12,7 @@ export default function BookingDialog({ event, onClose, onBooked }) {
   const [submitting, setSubmitting] = useState(false)
 
   const valid = Number.isInteger(tickets) && tickets >= 1 && tickets <= max
+  const current = Number.isNaN(tickets) ? 0 : tickets
   const setClamped = (n) => setTickets(Math.min(Math.max(n, 1), max))
 
   async function submit(e) {
@@ -42,8 +43,8 @@ export default function BookingDialog({ event, onClose, onBooked }) {
             Number of tickets
           </label>
           <div className="flex items-center gap-3">
-            <button type="button" className="btn-secondary h-11 w-11 p-0" onClick={() => setClamped(tickets - 1)}
-              disabled={tickets <= 1} aria-label="One fewer ticket">
+            <button type="button" className="btn-secondary h-11 w-11 p-0" onClick={() => setClamped(current - 1)}
+              disabled={current <= 1} aria-label="One fewer ticket">
               <MinusIcon />
             </button>
             <input
@@ -57,8 +58,8 @@ export default function BookingDialog({ event, onClose, onBooked }) {
               onChange={(e) => setTickets(e.target.value === '' ? NaN : Number(e.target.value))}
               className="field h-11 w-24 text-center text-base font-bold"
             />
-            <button type="button" className="btn-secondary h-11 w-11 p-0" onClick={() => setClamped(tickets + 1)}
-              disabled={tickets >= max} aria-label="One more ticket">
+            <button type="button" className="btn-secondary h-11 w-11 p-0" onClick={() => setClamped(current + 1)}
+              disabled={current >= max} aria-label="One more ticket">
               <PlusIcon />
             </button>
             <span className="text-sm text-slate-500">of {max} available</span>

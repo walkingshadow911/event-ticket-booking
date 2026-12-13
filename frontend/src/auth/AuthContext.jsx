@@ -19,7 +19,12 @@ const isExpired = (claims) => !claims || (claims.exp && claims.exp * 1000 <= Dat
 function restoreSession() {
   const token = tokenStore.get()
   const claims = token && decodeClaims(token)
-  const user = JSON.parse(localStorage.getItem(USER_KEY) || 'null')
+  let user = null
+  try {
+    user = JSON.parse(localStorage.getItem(USER_KEY) || 'null')
+  } catch {
+    user = null
+  }
   if (!token || !user || isExpired(claims)) {
     tokenStore.clear()
     localStorage.removeItem(USER_KEY)

@@ -4,9 +4,15 @@ import { XIcon } from './icons'
 /** Accessible modal: Escape / backdrop click closes, focus moves inside. */
 export default function Modal({ title, onClose, children, size = 'max-w-lg' }) {
   const panel = useRef(null)
+  // Keep the latest onClose without re-running the mount effect (which would
+  // steal focus back to the first field on every parent re-render).
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
+    const onKey = (e) => e.key === 'Escape' && closeRef.current()
     document.addEventListener('keydown', onKey)
     panel.current?.querySelector('input, select, textarea, button:not([data-close])')?.focus()
     document.body.style.overflow = 'hidden'
@@ -14,7 +20,7 @@ export default function Modal({ title, onClose, children, size = 'max-w-lg' }) {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div
