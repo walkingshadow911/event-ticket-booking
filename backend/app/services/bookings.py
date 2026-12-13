@@ -21,6 +21,8 @@ def _ensure_seats(seats_available: int, tickets: int) -> None:
 
 def book_tickets(db: Session, *, user_id: int, event_id: int, tickets: int, now: datetime) -> Booking:
     event = get_event(db, event_id)
+    if event.starts_at <= now:
+        raise DomainError("This event has already started and can no longer be booked")
     _ensure_seats(event.seats_available, tickets)
 
     # Conditional decrement: if a concurrent booking took the seats first,
