@@ -6,7 +6,7 @@ from app.config import settings
 from app import models  # noqa: F401  (registers ORM tables on Base.metadata)
 from app.database import Base, make_engine, make_session_factory
 from app.errors import register_error_handlers
-from app.routers import auth, events
+from app.routers import auth, bookings, events
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -27,5 +27,6 @@ def create_app(database_url: str | None = None) -> FastAPI:
     register_error_handlers(app)
     app.include_router(auth.router)
     app.include_router(events.router)
+    app.include_router(bookings.router)
     return app
 

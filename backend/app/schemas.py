@@ -118,3 +118,40 @@ class EventOut(BaseModel):
     seats_available: int
 
     _utc = field_validator("starts_at")(_as_utc)
+
+
+# --- bookings -------------------------------------------------------------
+
+
+class BookingRequest(BaseModel):
+    tickets: StrictInt
+
+
+class EventSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: str
+    starts_at: datetime
+
+    _utc = field_validator("starts_at")(_as_utc)
+
+
+class BookingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event: EventSummary
+    tickets: int
+    unit_price: float
+    total_price: float
+    status: str
+    booked_at: datetime
+    cancelled_at: datetime | None = None
+
+    _utc = field_validator("booked_at", "cancelled_at")(
+        lambda value: None if value is None else _as_utc(value)
+    )
